@@ -6,6 +6,7 @@ function isAllowed(host) {
   if (host.includes('mangakakalot')) return true;
   if (host.includes('manganelo')) return true;
   if (host.includes('chapmanganelo')) return true;
+  if (host.includes('mangakatana')) return true;
   if (host.includes('bato.to')) return true;
   if (host.includes('comick')) return true;
   return false;
