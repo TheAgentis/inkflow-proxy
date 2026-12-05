@@ -1,6 +1,7 @@
 // api/proxy.js — Vercel serverless function (CommonJS)
 
 function isAllowed(host) {
+  if (host === 'mangapill.com' || host === 'cdn.readdetectiveconan.com') return true;
   if (host.includes('mangadex')) return true;
   if (host.includes('mangapark')) return true;
   if (host.includes('mangakakalot')) return true;
@@ -45,7 +46,8 @@ module.exports = async function handler(req, res) {
         'Accept': 'application/json, text/html, */*',
         'Content-Type': req.headers['content-type'] || 'application/json',
         'Referer': parsed.hostname === 'mangakatana.com' || parsed.hostname.endsWith('.mangakatana.com')
-          ? 'https://mangakatana.com/' : 'https://mangadex.org/',
+          ? 'https://mangakatana.com/' : (parsed.hostname === 'mangapill.com' || parsed.hostname === 'cdn.readdetectiveconan.com')
+            ? 'https://mangapill.com/' : 'https://mangadex.org/',
       },
     };
     if (req.method === 'POST' && req.body) {
