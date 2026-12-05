@@ -6,6 +6,7 @@ function isAllowed(host) {
   if (host.includes('mangakakalot')) return true;
   if (host.includes('manganelo')) return true;
   if (host.includes('chapmanganelo')) return true;
+  if (host === 'mangakatana.com' || host.endsWith('.mangakatana.com')) return true;
   if (host.includes('bato.to')) return true;
   if (host.includes('comick')) return true;
   return false;
@@ -32,7 +33,7 @@ module.exports = async function handler(req, res) {
     return res.status(400).json({ error: 'Invalid URL: ' + target });
   }
 
-  if (!isAllowed(parsed.hostname)) {
+  if (!['http:', 'https:'].includes(parsed.protocol) || !isAllowed(parsed.hostname)) {
     return res.status(403).json({ error: 'Domain not allowed: ' + parsed.hostname });
   }
 
@@ -43,14 +44,15 @@ module.exports = async function handler(req, res) {
         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
         'Accept': 'application/json, text/html, */*',
         'Content-Type': req.headers['content-type'] || 'application/json',
-        'Referer': 'https://mangadex.org/',
-        'Origin': 'https://mangadex.org',
+        'Referer': parsed.hostname === 'mangakatana.com' || parsed.hostname.endsWith('.mangakatana.com')
+          ? 'https://mangakatana.com/' : 'https://mangadex.org/',
       },
     };
     if (req.method === 'POST' && req.body) {
       fetchOpts.body = typeof req.body === 'string' ? req.body : JSON.stringify(req.body);
     }
 
+    fetchOpts.signal = AbortSignal.timeout(20000);
     const response = await fetch(target, fetchOpts);
     const contentType = response.headers.get('content-type') || 'application/octet-stream';
     res.setHeader('Content-Type', contentType);
